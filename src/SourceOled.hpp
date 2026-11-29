@@ -41,7 +41,7 @@ struct SourceOled : TransparentWidget {
         if (!font) return;
         nvgFontFaceId(args.vg, font->handle);
         if (big) {   // the name only, as large as fits (two lines for "L + R" pairs), bright
-            float b[4], room = W - 3.f;
+            float b[4], room = W - mm2px(2.f);   // polish Nov 29 2026 (singles chat): 1 mm clear each side, UNPLUGGED filled the chip
             std::string s = on ? name : "UNPLUGGED";
             std::string l1 = s, l2;
             size_t plus = s.find(" + ");
@@ -57,7 +57,7 @@ struct SourceOled : TransparentWidget {
                 return fs;
             };
             nvgTextAlign(args.vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-            NVGcolor ink = on ? oled::tRGB(255, 214, 140) : oled::tRGBA(255, 190, 90, 120);
+            NVGcolor ink = on ? oled::tRGB(255, 214, 140) : oled::tRGBA(255, 190, 90, 190);   // polish: UNPLUGGED alpha 120 -> 190 (readable)
             if (l2.empty()) {
                 fit(l1, 8.4f, 5.f);
                 nvgFillColor(args.vg, ink);
@@ -89,7 +89,7 @@ struct SourceOled : TransparentWidget {
             while (s.size() > 2 && nvgTextBounds(args.vg, 0.f, 0.f, (s + ".").c_str(), NULL, b) > room) s.pop_back();
             s += ".";
         }
-        nvgFillColor(args.vg, on ? oled::tRGB(255, 190, 90) : oled::tRGBA(255, 190, 90, 70));
+        nvgFillColor(args.vg, on ? oled::tRGB(255, 190, 90) : oled::tRGBA(255, 190, 90, 170));   // polish: UNPLUGGED alpha 70 -> 170
         nvgText(args.vg, x0, H * .5f, s.c_str(), NULL);
     }
 

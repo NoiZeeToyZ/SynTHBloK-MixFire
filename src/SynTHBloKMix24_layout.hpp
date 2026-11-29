@@ -7,7 +7,7 @@ static const float KY[7] = {20.000f, 31.000f, 42.000f, 53.000f, 64.000f, 75.000f
 static const float MB_Y = 98.00f;
 static const float MB_DX = 3.70f;
 static const float LJ_Y = 111.40f;
-static const float RJ_Y = 120.20f;
+static const float RJ_Y = 119.30f;   // polish Nov 29 2026: R jack ring clear of the frame end (122.9)
 static const float JDX = 0.00f;
 // the FX column sits next to the strips, MASTER at the right edge
 static const float MCOL = 134.0f, MCOL_W = 56.4f;

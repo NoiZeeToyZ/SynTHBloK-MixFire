@@ -871,7 +871,7 @@ struct MixSwitch : app::ParamWidget {
             nvgFontFaceId(a.vg, font->handle);
             nvgFontSize(a.vg, 6.2f);
             nvgTextAlign(a.vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-            nvgFillColor(a.vg, on ? withA(onCol, 255) : nvgRGBA(255, 190, 90, 105));
+            nvgFillColor(a.vg, on ? withA(onCol, 255) : nvgRGBA(255, 190, 90, 200));
             nvgText(a.vg, W * 0.5f, H * 0.5f + 0.5f, label, nullptr);
         }
         ParamWidget::draw(a);
@@ -1226,9 +1226,9 @@ struct MixPanelText : TransparentWidget {
         nvgFontFaceId(a.vg, font->handle);
         // title
         nvgTextAlign(a.vg, NVG_ALIGN_LEFT | NVG_ALIGN_BASELINE);
-        text(a, 8.5f, 3.5f, "SynTHBloK", 11.f, nvgRGB(0xff, 0xff, 0xff));
+        text(a, 11.5f, 3.5f, "SynTHBloK", 11.f, nvgRGB(0xff, 0xff, 0xff));
         nvgTextLetterSpacing(a.vg, 0.8f);
-        text(a, 8.5f, 6.4f, "MIX-6  FIRE EDITION", 10.f, nvgRGB(0xff, 0x7a, 0x00));
+        text(a, 11.5f, 6.4f, "MIX-6  FIRE EDITION", 10.f, nvgRGB(0xff, 0x7a, 0x00));
         nvgTextLetterSpacing(a.vg, 0.6f);
 
         const NVGcolor LBL = nvgRGB(0xbb, 0xbb, 0xbb), SUB = nvgRGB(0x88, 0x88, 0x88);
@@ -1240,7 +1240,7 @@ struct MixPanelText : TransparentWidget {
             text(a, x, 12.2f, num, 8.f, nvgRGB(0xff, 0x7a, 0x00));
             bool w = module ? module->widthMode[c] : (c != 0 && c != 4);
             const char* kn[7] = {"LVL", w ? "WID" : "PAN", "TILT", "DRIVE", "AIR", "GLUE", "SEND"};
-            for (int k = 0; k < 7; k++) text(a, x, MXL::KY[k] + 5.8f, kn[k], 5.5f, SUB);
+            for (int k = 0; k < 7; k++) text(a, x, MXL::KY[k] + 5.2f, kn[k], 5.5f, SUB);
             text(a, x - 5.2f, MXL::LJ_Y, "L", 6.f, LBL);
             text(a, x - 5.2f, MXL::RJ_Y, "R", 6.f, LBL);
         }
@@ -1248,7 +1248,7 @@ struct MixPanelText : TransparentWidget {
         const float mc = MXL::MCOL + MXL::MCOL_W * 0.5f;
         header(a, mc, 12.2f, "MASTER", 7.f);   // FONTS Nov 26: section header
         static const char* const mk[5] = {"LVL", "WIDTH", "TILT", "GLUE", "CLIP"};
-        for (int i = 0; i < 5; i++) text(a, MXL::MKX[i], MXL::MKY + 5.8f, mk[i], 5.5f, SUB);
+        for (int i = 0; i < 5; i++) text(a, MXL::MKX[i], MXL::MKY + 5.2f, mk[i], 5.5f, SUB);
         header(a, mc, 94.4f, "ROW CV  /  MAIN OUT", 6.f);   // FONTS Nov 26: section header
         static const char* const jl[2][4] = {{"LVL", "PAN", "TILT", "DRIVE"}, {"AIR", "GLUE", "OUT L", "OUT R"}};
         for (int r = 0; r < 2; r++)
@@ -1275,10 +1275,9 @@ SynTHBloKMix24Widget::SynTHBloKMix24Widget(SynTHBloKMix24* module) {
     using namespace rack::componentlibrary;
     auto mm = [](float x, float y) { return mm2px(Vec(x, y)); };
 
-    addChild(createWidgetCentered<SocketScrew>(mm(3.5f, 3.5f)));
-    addChild(createWidgetCentered<SocketScrew>(mm(MXL::PANEL_W - 3.5f, 3.5f)));
-    addChild(createWidgetCentered<SocketScrew>(mm(3.5f, 125.0f)));
-    addChild(createWidgetCentered<SocketScrew>(mm(MXL::PANEL_W - 3.5f, 125.0f)));
+    // Panel polish (Nov 29 2026): VCV screw spots + NoiZee ToYz lettering on the bottom rail
+    addStdScrews(this);
+    addNztFooter(this);
 
     MixPanelText* t = createWidget<MixPanelText>(Vec(0.f, 0.f));
     t->box.size = mm(MXL::PANEL_W, 128.5f);
