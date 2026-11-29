@@ -23,7 +23,7 @@ static const float PANEL_W = 223.52f;   // 44 HP
 static float CX(int c) { return 9.5f + 14.5f * c; }
 static const float KY[7] = {20.f, 31.f, 42.f, 53.f, 64.f, 75.f, 86.f};
 static const float MB_Y = 98.f, MB_DX = 3.7f;
-static const float LJ_Y = 111.4f, RJ_Y = 120.2f;
+static const float LJ_Y = 111.4f, RJ_Y = 119.3f;   // polish Nov 29 2026: R jack ring clear of the frame end (122.9)
 // the FX column sits next to the strips, MASTER at the right edge
 static const float MCOL = 164.6f, MCOL_W = 56.4f;
 static const float MKX[5] = {MCOL + 6.8f, MCOL + 17.4f, MCOL + 28.0f, MCOL + 38.6f, MCOL + 49.2f};
@@ -468,7 +468,7 @@ struct M8Switch : app::ParamWidget {
         nvgFontFaceId(a.vg, font->handle);
         nvgFontSize(a.vg, 6.f);
         nvgTextAlign(a.vg, NVG_ALIGN_CENTER | NVG_ALIGN_MIDDLE);
-        nvgFillColor(a.vg, on ? m8WithA(onCol, 255) : nvgRGBA(255, 190, 90, 105));
+        nvgFillColor(a.vg, on ? m8WithA(onCol, 255) : nvgRGBA(255, 190, 90, 200));
         nvgText(a.vg, W * 0.5f, H * 0.5f + 0.3f, label, NULL);
     }
     void onButton(const ButtonEvent& e) override {
@@ -789,9 +789,9 @@ struct M8PanelText : TransparentWidget {
         nvgFontFaceId(a.vg, font->handle);
         // title, as on MATRIX-DRUM
         nvgTextAlign(a.vg, NVG_ALIGN_LEFT | NVG_ALIGN_BASELINE);
-        text(a, 8.5f, 3.5f, "SynTHBloK", 11.f, nvgRGB(0xff, 0xff, 0xff));
+        text(a, 11.5f, 3.5f, "SynTHBloK", 11.f, nvgRGB(0xff, 0xff, 0xff));
         nvgTextLetterSpacing(a.vg, 0.8f);
-        text(a, 8.5f, 6.4f, "MIX-8  FIRE EDITION", 10.f, nvgRGB(0xff, 0x7a, 0x00));
+        text(a, 11.5f, 6.4f, "MIX-8  FIRE EDITION", 10.f, nvgRGB(0xff, 0x7a, 0x00));
         nvgTextLetterSpacing(a.vg, 0.6f);
 
         const NVGcolor LBL = nvgRGB(0xbb, 0xbb, 0xbb), SUB = nvgRGB(0x88, 0x88, 0x88);
@@ -802,7 +802,7 @@ struct M8PanelText : TransparentWidget {
             snprintf(num, sizeof num, "%d", c + 1);
             text(a, x, 12.2f, num, 8.f, nvgRGB(0xff, 0x7a, 0x00));
             const char* kn[7] = {"LVL", (module && module->widthMode[c]) ? "WID" : "PAN", "TILT", "DRIVE", "AIR", "GLUE", "SEND"};
-            for (int k = 0; k < 7; k++) text(a, x, M8L::KY[k] + 5.8f, kn[k], 5.5f, SUB);
+            for (int k = 0; k < 7; k++) text(a, x, M8L::KY[k] + 5.2f, kn[k], 5.5f, SUB);
             text(a, x - 5.2f, M8L::LJ_Y, "L", 6.f, LBL);
             text(a, x - 5.2f, M8L::RJ_Y, "R", 6.f, LBL);
         }
@@ -810,7 +810,7 @@ struct M8PanelText : TransparentWidget {
         const float mc = M8L::MCOL + M8L::MCOL_W * 0.5f;
         header(a, mc, 12.2f, "MASTER", 7.f);   // FONTS Nov 26: section header
         static const char* const mk[5] = {"LVL", "WIDTH", "TILT", "GLUE", "CLIP"};
-        for (int i = 0; i < 5; i++) text(a, M8L::MKX[i], M8L::MKY + 5.8f, mk[i], 5.5f, SUB);
+        for (int i = 0; i < 5; i++) text(a, M8L::MKX[i], M8L::MKY + 5.2f, mk[i], 5.5f, SUB);
         header(a, mc, 94.4f, "ROW CV  /  MAIN OUT", 6.f);   // FONTS Nov 26: section header
         static const char* const jl[2][4] = {{"LVL", "PAN", "TILT", "DRIVE"}, {"AIR", "GLUE", "OUT L", "OUT R"}};
         for (int r = 0; r < 2; r++)
@@ -838,10 +838,9 @@ struct SynTHBloKMix8Widget : ModuleWidget {
         using namespace rack::componentlibrary;
         auto mm = [](float x, float y) { return mm2px(Vec(x, y)); };
 
-        addChild(createWidgetCentered<SocketScrew>(mm(3.5f, 3.5f)));
-        addChild(createWidgetCentered<SocketScrew>(mm(M8L::PANEL_W - 3.5f, 3.5f)));
-        addChild(createWidgetCentered<SocketScrew>(mm(3.5f, 125.0f)));
-        addChild(createWidgetCentered<SocketScrew>(mm(M8L::PANEL_W - 3.5f, 125.0f)));
+        // Panel polish (Nov 29 2026): VCV screw spots + NoiZee ToYz lettering on the bottom rail
+        addStdScrews(this);
+        addNztFooter(this);
 
         M8PanelText* t = createWidget<M8PanelText>(Vec(0.f, 0.f));
         t->box.size = mm(M8L::PANEL_W, 128.5f);
