@@ -1252,16 +1252,18 @@ struct MixPanelText : TransparentWidget {
         header(a, mc, 94.4f, "ROW CV  /  MAIN OUT", 6.f);   // FONTS Nov 26: section header
         static const char* const jl[2][4] = {{"LVL", "PAN", "TILT", "DRIVE"}, {"AIR", "GLUE", "L", "R"}};
         for (int r = 0; r < 2; r++)
-            for (int i = 0; i < 4; i++) text(a, MXL::JX[i] + (r == 1 && i == 2 ? 0.7f : r == 1 && i == 3 ? -0.7f : 0.f), MXL::JY[r] - 4.8f, jl[r][i], 6.f, LBL);   // (Nov 29 2026) L / R of the 10 mm out pair
-        text(a, (MXL::JX[2] + MXL::JX[3]) * 0.5f, MXL::JY[1] - 4.8f, "OUT", 6.f, LBL);   // one "L OUT R" caption on the output plate
+            for (int i = 0; i < 4; i++) text(a, MXL::JX[i] + (r == 1 && i == 2 ? 0.7f : r == 1 && i == 3 ? -0.7f : 0.f), MXL::JY[r] - 4.8f, jl[r][i], 6.f, r == 1 && i >= 2 ? nvgRGB(0xff, 0xff, 0xff) : LBL);   // (Nov 29 2026) L / R of the 10 mm out pair
+        text(a, (MXL::JX[2] + MXL::JX[3]) * 0.5f, MXL::JY[1] - 4.8f, "OUT", 6.f, nvgRGB(0xff, 0xff, 0xff));   // one "L OUT R" caption on the output plate
         // FX
         header(a, MXL::FC, 12.2f, "AUX FX", 7.f);   // FONTS Nov 26: section header
         static const char* const pl[3] = {"P1", "P2", "P3"};
         for (int i = 0; i < 3; i++) text(a, MXL::PX[i], MXL::PY + 7.f, pl[i], 6.f, LBL);
         text(a, MXL::FC, MXL::RET[1] + 12.f, "RETURN", 6.f, LBL);
         text(a, MXL::FC, MXL::FXC[1] + 7.f, "PROGRAM", 6.f, LBL);
-        static const char* const fj[4] = {"SND L", "SND R", "RTN L", "RTN R"};
-        for (int i = 0; i < 4; i++) text(a, MXL::FXJ_X[i], MXL::FXJ_Y - 4.8f, fj[i], 5.5f, LBL);
+        static const char* const fj[4] = {"L", "R", "L", "R"};   // (Nov 29 2026) "L RTN R" | "L SND R" on the output plate
+        for (int i = 0; i < 4; i++) text(a, MXL::FXJ_X[i], MXL::FXJ_Y - 4.8f, fj[i], 5.5f, i < 2 ? nvgRGB(0xff, 0xff, 0xff) : LBL);
+        text(a, (MXL::FXJ_X[0] + MXL::FXJ_X[1]) * 0.5f, MXL::FXJ_Y - 4.8f, "SND", 5.5f, nvgRGB(0xff, 0xff, 0xff));
+        text(a, (MXL::FXJ_X[2] + MXL::FXJ_X[3]) * 0.5f, MXL::FXJ_Y - 4.8f, "RTN", 5.5f, LBL);
     }
 };
 
@@ -1340,6 +1342,7 @@ SynTHBloKMix24Widget::SynTHBloKMix24Widget(SynTHBloKMix24* module) {
     }
 
     // external FX loop jacks
+    addOutPlate(this, MXL::FXJ_X[0] - 4.275f, 111.3f, MXL::FXJ_X[1] + 4.275f, 121.6f);   // FX sends on the house output plate (Nov 29 2026)
     addOutput(createOutputCentered<SmallJack>(mm(MXL::FXJ_X[0], MXL::FXJ_Y), module, SynTHBloKMix24::FX_SEND_L_OUTPUT));
     addOutput(createOutputCentered<SmallJack>(mm(MXL::FXJ_X[1], MXL::FXJ_Y), module, SynTHBloKMix24::FX_SEND_R_OUTPUT));
     addInput(createInputCentered<SmallJack>(mm(MXL::FXJ_X[2], MXL::FXJ_Y), module, SynTHBloKMix24::FX_RTN_L_INPUT));

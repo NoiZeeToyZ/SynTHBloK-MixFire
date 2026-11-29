@@ -38,7 +38,7 @@ static const float PX[3] = {FC - 12.f, FC, FC + 12.f};
 static const float PY = 54.5f;
 static const float RET_Y = 76.f;
 static const float SEL_Y = 100.f;
-static const float FXJ_X[4] = {FC - 13.2f, FC - 4.4f, FC + 4.4f, FC + 13.2f};
+static const float FXJ_X[4] = {FC + 5.8f, FC + 14.6f, FC - 14.6f, FC - 5.8f};   // SND L / R (right, on the output plate), RTN L / R (left) (Nov 29 2026, Nick)
 static const float FXJ_Y = 118.2f;   // jacks along the foot of the column
 }
 
@@ -814,16 +814,18 @@ struct M8PanelText : TransparentWidget {
         header(a, mc, 94.4f, "ROW CV  /  MAIN OUT", 6.f);   // FONTS Nov 26: section header
         static const char* const jl[2][4] = {{"LVL", "PAN", "TILT", "DRIVE"}, {"AIR", "GLUE", "L", "R"}};
         for (int r = 0; r < 2; r++)
-            for (int i = 0; i < 4; i++) text(a, M8L::JX[i] + (r == 1 && i == 2 ? 0.7f : r == 1 && i == 3 ? -0.7f : 0.f), M8L::JY[r] - 4.8f, jl[r][i], 6.f, LBL);   // (Nov 29 2026) L / R of the 10 mm out pair
-        text(a, (M8L::JX[2] + M8L::JX[3]) * 0.5f, M8L::JY[1] - 4.8f, "OUT", 6.f, LBL);   // one "L OUT R" caption on the output plate
+            for (int i = 0; i < 4; i++) text(a, M8L::JX[i] + (r == 1 && i == 2 ? 0.7f : r == 1 && i == 3 ? -0.7f : 0.f), M8L::JY[r] - 4.8f, jl[r][i], 6.f, r == 1 && i >= 2 ? nvgRGB(0xff, 0xff, 0xff) : LBL);   // (Nov 29 2026) L / R of the 10 mm out pair
+        text(a, (M8L::JX[2] + M8L::JX[3]) * 0.5f, M8L::JY[1] - 4.8f, "OUT", 6.f, nvgRGB(0xff, 0xff, 0xff));   // one "L OUT R" caption on the output plate
         // FX
         header(a, M8L::FC, 12.2f, "AUX FX", 7.f);   // FONTS Nov 26: section header
         static const char* const pl[3] = {"P1", "P2", "P3"};
         for (int i = 0; i < 3; i++) text(a, M8L::PX[i], M8L::PY + 7.f, pl[i], 6.f, LBL);
         text(a, M8L::FC, M8L::RET_Y + 12.f, "RETURN", 6.f, LBL);
         text(a, M8L::FC, M8L::SEL_Y + 7.f, "PROGRAM", 6.f, LBL);
-        static const char* const fj[4] = {"SND L", "SND R", "RTN L", "RTN R"};
-        for (int i = 0; i < 4; i++) text(a, M8L::FXJ_X[i], M8L::FXJ_Y - 4.8f, fj[i], 5.5f, LBL);
+        static const char* const fj[4] = {"L", "R", "L", "R"};   // (Nov 29 2026) "L RTN R" | "L SND R" on the output plate
+        for (int i = 0; i < 4; i++) text(a, M8L::FXJ_X[i], M8L::FXJ_Y - 4.8f, fj[i], 5.5f, i < 2 ? nvgRGB(0xff, 0xff, 0xff) : LBL);
+        text(a, (M8L::FXJ_X[0] + M8L::FXJ_X[1]) * 0.5f, M8L::FXJ_Y - 4.8f, "SND", 5.5f, nvgRGB(0xff, 0xff, 0xff));
+        text(a, (M8L::FXJ_X[2] + M8L::FXJ_X[3]) * 0.5f, M8L::FXJ_Y - 4.8f, "RTN", 5.5f, LBL);
     }
 };
 
@@ -897,6 +899,7 @@ struct SynTHBloKMix8Widget : ModuleWidget {
         for (int i = 0; i < 3; i++)
             m8FxKnob<RoundSmallBlackKnob>(this, module, M8L::PX[i], M8L::PY, 11.f, M8::FX_P1_PARAM + i);
         m8FxKnob<RoundLargeBlackKnob>(this, module, M8L::FC, M8L::RET_Y, 19.f, M8::FX_RET_PARAM);
+        addOutPlate(this, M8L::FXJ_X[0] - 4.275f, 111.3f, M8L::FXJ_X[1] + 4.275f, 121.6f);   // FX sends on the house output plate (Nov 29 2026)
         addOutput(createOutputCentered<SmallJack>(mm(M8L::FXJ_X[0], M8L::FXJ_Y), module, M8::FX_SEND_L_OUTPUT));
         addOutput(createOutputCentered<SmallJack>(mm(M8L::FXJ_X[1], M8L::FXJ_Y), module, M8::FX_SEND_R_OUTPUT));
         addInput(createInputCentered<SmallJack>(mm(M8L::FXJ_X[2], M8L::FXJ_Y), module, M8::FX_RTN_L_INPUT));

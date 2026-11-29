@@ -21,7 +21,7 @@ static const float D1[4] = {MCOL + 1.5f, 31.900f, 53.400f, 56.000f};   // centre
 static const float FCOL = 93.5f, FCOL_W = 38.1f, FC = FCOL + FCOL_W * 0.5f;
 static const float D2[4] = {FCOL + 1.5f, 16.200f, FCOL_W - 3.f, 30.000f};
 static const float FXC[2] = {FC, 100.000f};
-static const float FXJ_X[4] = {FC - 13.2f, FC - 4.4f, FC + 4.4f, FC + 13.2f};
+static const float FXJ_X[4] = {FC + 5.8f, FC + 14.6f, FC - 14.6f, FC - 5.8f};   // SND L / R (right, on the output plate), RTN L / R (left) (Nov 29 2026, Nick)
 static const float FXJ_Y = 118.20f;
 static const float PX[3] = {FC - 12.f, FC, FC + 12.f};
 static const float PY = 54.50f;
