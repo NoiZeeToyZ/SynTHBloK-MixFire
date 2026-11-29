@@ -1250,9 +1250,10 @@ struct MixPanelText : TransparentWidget {
         static const char* const mk[5] = {"LVL", "WIDTH", "TILT", "GLUE", "CLIP"};
         for (int i = 0; i < 5; i++) text(a, MXL::MKX[i], MXL::MKY + 5.2f, mk[i], 5.5f, SUB);
         header(a, mc, 94.4f, "ROW CV  /  MAIN OUT", 6.f);   // FONTS Nov 26: section header
-        static const char* const jl[2][4] = {{"LVL", "PAN", "TILT", "DRIVE"}, {"AIR", "GLUE", "OUT L", "OUT R"}};
+        static const char* const jl[2][4] = {{"LVL", "PAN", "TILT", "DRIVE"}, {"AIR", "GLUE", "L", "R"}};
         for (int r = 0; r < 2; r++)
-            for (int i = 0; i < 4; i++) text(a, MXL::JX[i], MXL::JY[r] - 4.8f, jl[r][i], 6.f, LBL);
+            for (int i = 0; i < 4; i++) text(a, MXL::JX[i] + (r == 1 && i == 2 ? 0.7f : r == 1 && i == 3 ? -0.7f : 0.f), MXL::JY[r] - 4.8f, jl[r][i], 6.f, LBL);   // (Nov 29 2026) L / R of the 10 mm out pair
+        text(a, (MXL::JX[2] + MXL::JX[3]) * 0.5f, MXL::JY[1] - 4.8f, "OUT", 6.f, LBL);   // one "L OUT R" caption on the output plate
         // FX
         header(a, MXL::FC, 12.2f, "AUX FX", 7.f);   // FONTS Nov 26: section header
         static const char* const pl[3] = {"P1", "P2", "P3"};
@@ -1353,10 +1354,11 @@ SynTHBloKMix24Widget::SynTHBloKMix24Widget(SynTHBloKMix24* module) {
         addInput(createInputCentered<SmallJack>(mm(MXL::JX[i], MXL::JY[0]), module, gcv[i]));
     addInput(createInputCentered<SmallJack>(mm(MXL::JX[0], MXL::JY[1]), module, gcv[4]));
     addInput(createInputCentered<SmallJack>(mm(MXL::JX[1], MXL::JY[1]), module, gcv[5]));
-    addOutput(createOutputCentered<SmallJack>(mm(MXL::JX[2], MXL::JY[1]), module, SynTHBloKMix24::MASTER_L_OUTPUT));
-    addOutput(createOutputCentered<SmallJack>(mm(MXL::JX[3], MXL::JY[1]), module, SynTHBloKMix24::MASTER_R_OUTPUT));
-    addChild(JackLed::create(Vec(MXL::JX[2] + 3.6f, MXL::JY[1]), module, SynTHBloKMix24::MASTER_L_OUTPUT, true));
-    addChild(JackLed::create(Vec(MXL::JX[3] + 3.6f, MXL::JY[1]), module, SynTHBloKMix24::MASTER_R_OUTPUT, true));
+    addOutPlate(this, MXL::JX[2] + 0.7f - 5.02f, MXL::JY[1] - 6.9f, MXL::JX[3] - 0.7f + 5.02f, MXL::JY[1] + 5.02f);   // output plate (Nov 29 2026): L OUT R at 10 mm
+    addOutput(createOutputCentered<SmallJack>(mm(MXL::JX[2] + 0.7f, MXL::JY[1]), module, SynTHBloKMix24::MASTER_L_OUTPUT));
+    addOutput(createOutputCentered<SmallJack>(mm(MXL::JX[3] - 0.7f, MXL::JY[1]), module, SynTHBloKMix24::MASTER_R_OUTPUT));
+    addChild(JackLed::create(Vec(MXL::JX[2] + 0.7f + 3.6f, MXL::JY[1]), module, SynTHBloKMix24::MASTER_L_OUTPUT, true));
+    addChild(JackLed::create(Vec(MXL::JX[3] - 0.7f + 3.6f, MXL::JY[1]), module, SynTHBloKMix24::MASTER_R_OUTPUT, true));
 }
 
 void SynTHBloKMix24Widget::appendContextMenu(Menu* menu) {

@@ -807,9 +807,10 @@ struct M12PanelText : TransparentWidget {
         static const char* const mk[5] = {"LVL", "WIDTH", "TILT", "GLUE", "CLIP"};
         for (int i = 0; i < 5; i++) text(a, M12L::MKX[i], M12L::MKY + 5.2f, mk[i], 5.5f, SUB);
         header(a, mc, 94.4f, "ROW CV  /  MAIN OUT", 6.f);   // FONTS Nov 26: section header
-        static const char* const jl[2][4] = {{"LVL", "PAN", "TILT", "DRIVE"}, {"AIR", "GLUE", "OUT L", "OUT R"}};
+        static const char* const jl[2][4] = {{"LVL", "PAN", "TILT", "DRIVE"}, {"AIR", "GLUE", "L", "R"}};
         for (int r = 0; r < 2; r++)
-            for (int i = 0; i < 4; i++) text(a, M12L::JX[i], M12L::JY[r] - 4.8f, jl[r][i], 6.f, LBL);
+            for (int i = 0; i < 4; i++) text(a, M12L::JX[i] + (r == 1 && i == 2 ? 0.7f : r == 1 && i == 3 ? -0.7f : 0.f), M12L::JY[r] - 4.8f, jl[r][i], 6.f, LBL);   // (Nov 29 2026) L / R of the 10 mm out pair
+        text(a, (M12L::JX[2] + M12L::JX[3]) * 0.5f, M12L::JY[1] - 4.8f, "OUT", 6.f, LBL);   // one "L OUT R" caption on the output plate
         // FX
         header(a, M12L::FC, 12.2f, "AUX FX", 7.f);   // FONTS Nov 26: section header
         static const char* const pl[3] = {"P1", "P2", "P3"};
@@ -877,10 +878,11 @@ struct SynTHBloKMix12Widget : ModuleWidget {
             addInput(createInputCentered<SmallJack>(mm(M12L::JX[i], M12L::JY[0]), module, M12::GLOBAL_CV_INPUT + i));
         addInput(createInputCentered<SmallJack>(mm(M12L::JX[0], M12L::JY[1]), module, M12::GLOBAL_CV_INPUT + 4));
         addInput(createInputCentered<SmallJack>(mm(M12L::JX[1], M12L::JY[1]), module, M12::GLOBAL_CV_INPUT + 5));
-        addOutput(createOutputCentered<SmallJack>(mm(M12L::JX[2], M12L::JY[1]), module, M12::MASTER_L_OUTPUT));
-        addOutput(createOutputCentered<SmallJack>(mm(M12L::JX[3], M12L::JY[1]), module, M12::MASTER_R_OUTPUT));
-        addChild(JackLed::create(Vec(M12L::JX[2] + 3.6f, M12L::JY[1]), module, M12::MASTER_L_OUTPUT, true));
-        addChild(JackLed::create(Vec(M12L::JX[3] + 3.6f, M12L::JY[1]), module, M12::MASTER_R_OUTPUT, true));
+        addOutPlate(this, M12L::JX[2] + 0.7f - 5.02f, M12L::JY[1] - 6.9f, M12L::JX[3] - 0.7f + 5.02f, M12L::JY[1] + 5.02f);   // output plate (Nov 29 2026): L OUT R at 10 mm
+        addOutput(createOutputCentered<SmallJack>(mm(M12L::JX[2] + 0.7f, M12L::JY[1]), module, M12::MASTER_L_OUTPUT));
+        addOutput(createOutputCentered<SmallJack>(mm(M12L::JX[3] - 0.7f, M12L::JY[1]), module, M12::MASTER_R_OUTPUT));
+        addChild(JackLed::create(Vec(M12L::JX[2] + 0.7f + 3.6f, M12L::JY[1]), module, M12::MASTER_L_OUTPUT, true));
+        addChild(JackLed::create(Vec(M12L::JX[3] - 0.7f + 3.6f, M12L::JY[1]), module, M12::MASTER_R_OUTPUT, true));
 
         // onboard FX + external loop
         M12FxDisplay* fd = createWidget<M12FxDisplay>(mm(M12L::D2[0], M12L::D2[1]));
